@@ -10,8 +10,8 @@ import 'equalizer.dart';
 Future<void> playStation(BuildContext context, Station s) async {
   final messenger = ScaffoldMessenger.of(context);
   try {
-    await favoritesService.saveLast(s);
-    radioApi.reportClick(s.uuid);
+    // Saving "last station" and reporting the click happen in the handler
+    // (onStationPlayed), so Android Auto / widget / skip do it too.
     await audioHandler.playStation(s);
   } catch (e) {
     messenger.showSnackBar(SnackBar(

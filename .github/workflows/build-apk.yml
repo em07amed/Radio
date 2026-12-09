@@ -30,11 +30,11 @@ jobs:
           rm -rf "$APP/lib" "$APP/test"
           cp -r lib "$APP/lib"
           cp android/app/src/main/AndroidManifest.xml "$APP/android/app/src/main/AndroidManifest.xml"
-          cp android/app/src/main/kotlin/com/ezzat/radio_app/MainActivity.kt \
-             "$APP/android/app/src/main/kotlin/com/ezzat/radio_app/MainActivity.kt"
+          cp android/app/src/main/kotlin/com/ezzat/radio_app/*.kt \
+             "$APP/android/app/src/main/kotlin/com/ezzat/radio_app/"
           cp -r android/app/src/main/res/. "$APP/android/app/src/main/res/"
           cd "$APP"
-          flutter pub add just_audio audio_service http shared_preferences cached_network_image package_info_plus url_launcher
+          flutter pub add just_audio audio_service http shared_preferences cached_network_image package_info_plus url_launcher home_widget
 
       - name: Use fixed signing key (so updates install over the old app)
         env:

@@ -1,6 +1,10 @@
 import 'dart:convert';
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -45,6 +49,36 @@ class UpdateService {
     final url = (apk['browser_download_url'] ?? j['html_url'] ?? '').toString();
     if (build == null || url.isEmpty) return null;
     return (build: build, url: url, notes: (j['body'] ?? '').toString());
+  }
+
+  static const _ch = MethodChannel('radio/system');
+  static const _notifiedKey = 'update_notified_build';
+  Timer? _periodic;
+
+  /// While the app process is alive (e.g. radio playing in the background),
+  /// look for a new build every few hours and post a system notification.
+  void startPeriodicCheck({Duration every = const Duration(hours: 6)}) {
+    if (isPlayBuild) return;
+    _periodic?.cancel();
+    _periodic = Timer.periodic(every, (_) => notifyIfUpdate());
+  }
+
+  Future<void> notifyIfUpdate() async {
+    if (isPlayBuild) return;
+    try {
+      final latest = await _latest();
+      if (latest == null || latest.build <= (currentBuild ?? 0)) return;
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getInt(_notifiedKey) == latest.build) return; // once per build
+      await _ch.invokeMethod('notifyUpdate', {
+        'title': 'تحديث جديد للراديو',
+        'text': 'build ${latest.build} متاح، دوس عشان تنزّله',
+        'url': latest.url,
+      });
+      await prefs.setInt(_notifiedKey, latest.build);
+    } catch (_) {
+      // Offline, or the activity's channel isn't attached: try next time.
+    }
   }
 
   /// [silent]: on app start — only speak up when an update exists.

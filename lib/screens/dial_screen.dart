@@ -88,6 +88,7 @@ class _DialScreenState extends State<DialScreen>
         ..sort((a, b) => a.frequency!.compareTo(b.frequency!));
       final rest = list.where((s) => s.frequency == null);
       _stations = [...known, ...rest];
+      audioHandler.queueList = _stations;
       final start = audioHandler.current ?? favoritesService.lastStation;
       final i = start == null ? 0 : _ensureInList(start);
       setState(() {
@@ -115,6 +116,7 @@ class _DialScreenState extends State<DialScreen>
       if (at < 0) at = _stations.length;
     }
     _stations.insert(at, s);
+    audioHandler.queueList = _stations;
     if (at <= _pos.round() && _stations.length > 1) _pos += 1;
     return at;
   }
@@ -264,11 +266,13 @@ class _DialScreenState extends State<DialScreen>
                       letterSpacing: 1)),
               const SizedBox(width: 10),
               Text(
-                  loading
-                      ? 'TUNING…'
-                      : live
-                          ? 'LIVE'
-                          : '',
+                  audioHandler.reconnecting.value && isCur
+                      ? 'RECONNECTING…'
+                      : loading
+                          ? 'TUNING…'
+                          : live
+                              ? 'LIVE'
+                              : '',
                   style: TextStyle(
                       color: AppColors.textDim,
                       fontSize: 13,

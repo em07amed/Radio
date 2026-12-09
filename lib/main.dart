@@ -9,6 +9,7 @@ import 'services/favorites_service.dart';
 import 'services/radio_api.dart';
 import 'services/update_service.dart';
 import 'services/diag_log.dart';
+import 'services/widget_sync.dart';
 import 'theme.dart';
 
 late final RadioAudioHandler audioHandler;
@@ -46,6 +47,20 @@ Future<void> main() async {
     ),
   );
   DiagLog.add('AudioService.init done');
+  // Where Android Auto, the widget and next/prev get their stations from.
+  audioHandler
+    ..favoritesProvider = (() => favoritesService.favorites.value)
+    ..egyptProvider = (() => radioApi.byCountry('EG'))
+    ..lastStationProvider = favoritesService.lastStationOrNull
+    ..onStationPlayed = (s) {
+      favoritesService.saveLast(s);
+      radioApi.reportClick(s.uuid);
+    };
+  if (audioHandler.queueList.isEmpty) {
+    audioHandler.queueList = favoritesService.favorites.value;
+  }
+  WidgetSync.start();
+  updateService.startPeriodicCheck();
   audioHandler.playbackState
       .map((s) => '${s.playing} ${s.processingState.name}')
       .distinct()

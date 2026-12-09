@@ -37,6 +37,15 @@ class FavoritesService {
     return Station.fromJson(jsonDecode(raw) as Map<String, dynamic>);
   }
 
+  /// Safe to call before init() finished (e.g. a cold start from the car).
+  Station? lastStationOrNull() {
+    try {
+      return lastStation;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> saveLast(Station s) =>
       _prefs.setString(_lastKey, jsonEncode(s.toJson()));
 }
